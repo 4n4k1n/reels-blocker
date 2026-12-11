@@ -27,29 +27,41 @@ All of the logic is one file, `app/src/main/java/social/blocker/Blocker.java`, u
 
 To switch it off, turn off "Reels blocker" under Settings → Accessibility.
 
-## Build
+## Install
 
-Needs JDK 17 and the Android SDK (platform 35, build-tools 35):
+1. Download `reels-blocker.apk` from the [latest release](../../releases/latest) on your phone and open it. Allow your browser to install apps when asked.
+2. Settings → Apps → Reels blocker → ⋮ (top right) → Allow restricted settings.
+3. Settings → Accessibility → Reels blocker → on.
+4. Settings → Apps → Reels blocker → Battery → Unrestricted, so the system does not kill it.
+
+For automatic updates, add this repository to [Obtainium](https://github.com/ImranR98/Obtainium).
+
+It was built and tested on one phone (Nothing Phone 2a, Instagram 457). Instagram shows different layouts to different people, so a rule may not fire for you. If so, please open an issue.
+
+## Build it yourself
+
+Needs JDK 17 and the Android SDK (platform 35, build-tools 35). On a Mac:
 
 ```sh
 brew install openjdk@17
 brew install --cask android-commandlinetools android-platform-tools
 sdkmanager "platforms;android-35" "build-tools;35.0.0"
 echo "sdk.dir=/opt/homebrew/share/android-commandlinetools" > local.properties
+JAVA_HOME=/opt/homebrew/opt/openjdk@17 ./gradlew assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
+
+A debug build is signed with a different key than the releases, so uninstall one before installing the other.
+
+## Releasing
+
+Push a tag and GitHub Actions builds the signed APK and publishes the release:
 
 ```sh
-JAVA_HOME=/opt/homebrew/opt/openjdk@17 ./gradlew assembleDebug
+git tag v1.0 && git push origin v1.0
 ```
 
-APK lands in `app/build/outputs/apk/debug/app-debug.apk`.
-
-## Install
-
-1. Phone: Developer options → Wireless debugging → Pair device with pairing code.
-2. `adb pair <ip:port> <code>`, then `adb connect <ip:port>` (port from the main Wireless debugging screen).
-3. `adb install -r app/build/outputs/apk/debug/app-debug.apk`
-4. First install only: App info → ⋮ → Allow restricted settings, then Settings → Accessibility → Reels blocker → on. Set battery to Unrestricted.
+The workflow needs two repository secrets: `KEYSTORE_BASE64` (the release keystore, base64-encoded) and `KEYSTORE_PASSWORD`. The key alias is `release`. Keep a backup of the keystore: without it, nobody can update without uninstalling first.
 
 ## When it stops working
 
