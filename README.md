@@ -70,3 +70,7 @@ The blocker finds screens by Instagram's internal view IDs (constants at the top
 - See what it does: `adb logcat -s Blocker`
 - Read the current IDs: `adb shell uiautomator dump /sdcard/d.xml && adb pull /sdcard/d.xml`. This fails with "could not get idle state" while a video plays; pause the video first.
 - Change the constant, rebuild, reinstall.
+
+## License
+
+[MIT](LICENSE)
