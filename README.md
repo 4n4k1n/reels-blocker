@@ -4,7 +4,7 @@ I built this because social media was taking more of my time than I wanted to gi
 
 Deleting the app was not the answer. My friends are on Instagram: they post stories, they send me reels, that is where we talk. I wanted to keep that part and lose the endless feed.
 
-So this is a small Android app that sits in the background and takes the infinite scroll out of Instagram. Everything that involves people I know still works.
+So this is a small Android app that sits in the background and takes the infinite scroll out of Instagram and YouTube Shorts. Everything that involves people I know still works.
 
 ## What it does
 
@@ -15,15 +15,20 @@ So this is a small Android app that sits in the background and takes the infinit
 | Scrolling the home feed | Jumps back to the top. Stories stay usable |
 | Explore grid (search tab) | Opens the search box instead. Search still works |
 
-What still works: stories, DMs, reels that friends send you, search, profiles, posting.
+| In YouTube | What happens |
+| --- | --- |
+| Shorts tab | Bounces back |
+| Swiping to a second short | Bounces back. A single short (a link, one from the home page) still plays |
+
+What still works: stories, DMs, reels that friends send you, search, profiles, posting, and all of normal YouTube.
 
 One reel is still visible at the top of the home page, below the stories. You can look at it, you just cannot scroll on to the next one.
 
 ## How it works
 
-It is an Android accessibility service. It watches which Instagram screen is open, and when that screen is one of the scrolling ones, it presses Back or taps Home for you. That is all: it does not modify Instagram, needs no root, has no UI and no settings, and uses no network. It only receives events from Instagram, not from other apps.
+It is an Android accessibility service. It watches which Instagram or YouTube screen is open, and when that screen is one of the scrolling ones, it presses Back or taps Home for you. That is all: it does not modify Instagram, needs no root, has no UI and no settings, and uses no network. It only receives events from Instagram and YouTube, not from other apps.
 
-All of the logic is one file, `app/src/main/java/social/blocker/Blocker.java`, under 100 lines.
+All of the logic is one file, `app/src/main/java/social/blocker/Blocker.java`, about 140 lines.
 
 To switch it off, turn off "Reels blocker" under Settings → Accessibility.
 
@@ -36,7 +41,7 @@ To switch it off, turn off "Reels blocker" under Settings → Accessibility.
 
 For automatic updates, add this repository to [Obtainium](https://github.com/ImranR98/Obtainium).
 
-It was built and tested on one phone (Nothing Phone 2a, Instagram 457). Instagram shows different layouts to different people, so a rule may not fire for you. If so, please open an issue.
+It was built and tested on one phone (Nothing Phone 2a, Instagram 457, YouTube 21.47). Instagram shows different layouts to different people, so a rule may not fire for you. If so, please open an issue.
 
 ## Build it yourself
 
@@ -65,7 +70,7 @@ The workflow needs two repository secrets: `KEYSTORE_BASE64` (the release keysto
 
 ## When it stops working
 
-The blocker finds screens by Instagram's internal view IDs (constants at the top of `Blocker.java`, last checked against Instagram 457). An Instagram update can rename them, and the blocker then silently does nothing.
+The blocker finds screens by the apps' internal view IDs (constants at the top of `Blocker.java`, last checked against Instagram 457 and YouTube 21.47). An app update can rename them, and the blocker then silently does nothing.
 
 - See what it does: `adb logcat -s Blocker`
 - Read the current IDs: `adb shell uiautomator dump /sdcard/d.xml && adb pull /sdcard/d.xml`. This fails with "could not get idle state" while a video plays; pause the video first.
